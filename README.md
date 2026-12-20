@@ -12,7 +12,7 @@ Almost everything lives in **two files**:
   ```js
   const SITE_CONFIG = {
     artistName: "Meghana Reddy",
-    email: "megha.treddy@gmail.com",
+    email: "thisis.meghanacreates@gmail.com",
     instagram: "https://instagram.com/thisis_meghanacreates",
     ...
   };

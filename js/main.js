@@ -3,7 +3,7 @@
    ========================================================================== */
 const SITE_CONFIG = {
   artistName: "Meghana Reddy",
-  email: "megha.treddy@gmail.com",
+  email: "thisis.meghanacreates@gmail.com",
   instagram: "https://instagram.com/thisis_meghanacreates",
   // Commission form: sign up free at formspree.io, create a form, and paste
   // its ID here (the part after /f/ in the form's address, e.g. "xyzabcde").
