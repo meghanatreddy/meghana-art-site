@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meghana Reddy — Painter</title>
+<title>Meghana Reddy portfolio preview</title>
 <meta name="description" content="Original paintings and drawings, available for purchase and commission.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
+<body class="is-loading">
+<div class="loader" aria-hidden="true"><div class="loader-drop"></div></div>
 
-<nav class="site-nav">
+<nav class="site-nav on-art">
   <div class="wrap">
-    <a href="index.html" class="wordmark"><span data-artist-name>@thisis_meghanacreates</span></a>
+    <a href="index.html" class="wordmark"><span data-artist-name>Meghana Reddy</span></a>
     <ul class="nav-links">
       <li><a href="index.html" aria-current="page">Home</a></li>
       <li><a href="gallery.html">Gallery</a></li>
@@ -28,9 +29,23 @@
   </div>
 </nav>
 
-<header class="hero">
+<section class="hero-reveal">
+  <div class="wrap">
+    <div class="reveal-stage" data-reveal role="img" aria-label="Summer Mangos, with Hot, Hot Morning Coffee showing through wherever you move your cursor">
+      <div class="layer base" style="background-image:url('images/mangos.png')"></div>
+      <div class="layer top" style="background-image:url('images/redcup.png')"></div>
+      <div class="reveal-ring" aria-hidden="true"></div>
+    </div>
+    <div class="reveal-caption">
+      <span><em>Summer Mangos</em> &amp; <em>Hot, Hot Morning Coffee</em> — oil on canvas, 2026</span>
+      <span class="reveal-hint">Move over the painting to look through it</span>
+    </div>
+  </div>
+</section>
+
+<header class="hero" id="intro">
   <div class="wrap hero-inner">
-    <span class="eyebrow">Painter — Working in Primarily in Oil </span>
+    <span class="eyebrow">Painter — working primarily in oil</span>
     <h1>Quiet studies of <em>light</em>, faces, and everyday objects.</h1>
     <p>Original paintings and drawings made from direct observation or inspired from photography, plus a small number of commissions taken on each season.</p>
     <div class="hero-actions">
@@ -57,24 +72,34 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Explore</span>
-      <h2>Three ways to look, buy, or start something new</h2>
+      <span class="eyebrow">What I make</span>
+      <h2>Paintings, portraits, and art you can hold</h2>
+      <p>I'm a painter based in San Francisco. Alongside original oil paintings, I take commissions, paint live at events, work with brands and businesses, and turn my artwork into prints, stickers, and postcards, which I've sold alongside my originals at an art market.</p>
     </div>
-    <div class="art-grid" style="grid-template-columns: repeat(3, 1fr);">
-      <a href="gallery.html" class="tier-card" style="display:block;">
-        <span class="tag">Browse</span>
-        <h3>Gallery</h3>
-        <p style="margin-top:12px; color:var(--ink-soft); font-size:14px;">The full collection, organized by medium — paintings, drawings, and portraits.</p>
+    <div class="make-grid">
+      <a href="shop.html" class="make-card">
+        <span class="dot" aria-hidden="true"></span>
+        <h3>Original paintings</h3>
+        <p>One-of-a-kind oil paintings and studies, available directly from the studio.</p>
+        <span class="go">Visit the shop →</span>
       </a>
-      <a href="shop.html" class="tier-card" style="display:block;">
-        <span class="tag">Buy</span>
-        <h3>Shop</h3>
-        <p style="margin-top:12px; color:var(--ink-soft); font-size:14px;">Original, one-of-a-kind pieces currently available to purchase directly.</p>
-      </a>
-      <a href="commissions.html" class="tier-card featured" style="display:block;">
-        <span class="tag">Start something new</span>
+      <a href="commissions.html" class="make-card">
+        <span class="dot" aria-hidden="true"></span>
         <h3>Commissions</h3>
-        <p style="margin-top:12px; color:var(--ink-soft); font-size:14px;">Pricing, process, and a short form to tell me what you have in mind.</p>
+        <p>Portraits and custom paintings made for you, from a small study to a full painting.</p>
+        <span class="go">Start a commission →</span>
+      </a>
+      <a href="commissions.html#merch" class="make-card">
+        <span class="dot" aria-hidden="true"></span>
+        <h3>Prints &amp; merch</h3>
+        <p>Art prints, stickers, and postcards made from my paintings, or designed for you.</p>
+        <span class="go">See what's possible →</span>
+      </a>
+      <a href="commissions.html#events" class="make-card">
+        <span class="dot" aria-hidden="true"></span>
+        <h3>Live events &amp; brands</h3>
+        <p>Live painting at launches, pop-ups, openings, and corporate events, plus paintings made for brands and businesses.</p>
+        <span class="go">Bring me to your event →</span>
       </a>
     </div>
   </div>
@@ -82,6 +107,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
+    <a href="index.html" class="footer-name" data-artist-name>Meghana Reddy</a>
     <p>&copy; <span data-year></span> <span data-artist-name>Your Name</span>. All rights reserved.</p>
     <div class="footer-links">
       <a href="gallery.html">Gallery</a>
@@ -92,7 +118,7 @@
   </div>
 </footer>
 
-<script src="js/artworks.js"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/artworks.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>

@@ -4,10 +4,11 @@
 const SITE_CONFIG = {
   artistName: "Meghana Reddy",
   email: "megha.treddy@gmail.com",
-  instagram: "https://instagram.com/thisis_meghanacreates"
-  // Free form-notification service — see README for the 2-minute setup.
-  // Replace YOUR_FORM_ID with the ID Formspree gives you.
-  
+  instagram: "https://instagram.com/thisis_meghanacreates",
+  // Commission form: sign up free at formspree.io, create a form, and paste
+  // its ID here (the part after /f/ in the form's address, e.g. "xyzabcde").
+  // Until it's filled in, the form shows a copy-and-email message instead.
+  formspreeId: "xgaynwpz"
 };
 
 /* ==========================================================================
@@ -36,7 +37,9 @@ function initReveal() {
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
+          const el = entry.target;
+          const delay = el.classList.contains("art-card") ? (Array.from(el.parentNode.children).indexOf(el) % 2) * 120 : 0;
+          setTimeout(() => el.classList.add("in-view"), delay);
           io.unobserve(entry.target);
         }
       });
@@ -74,9 +77,10 @@ function badgeMarkup(art) {
   return `<span class="badge available">Available</span>`;
 }
 
-function cardMarkup(art, showPrice) {
+function cardMarkup(art, showPrice, i = 0) {
+  const shape = (i % 6) + 1;
   return `
-    <button class="art-card reveal" data-id="${art.id}" aria-label="View details for ${art.title}">
+    <button class="art-card reveal shape-${shape}" data-id="${art.id}" aria-label="View details for ${art.title}">
       <div class="frame">
         <div class="art-fill" style="${artFillStyle(art)}"></div>
         ${badgeMarkup(art)}
@@ -131,7 +135,8 @@ function openLightbox(art) {
     const body = encodeURIComponent(
       `Hi, I'm interested in buying "${art.title}" (${art.price}). Could you let me know if it's still available?`
     );
-    actions.innerHTML = `<a class="btn btn-primary" href="mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}">Inquire to purchase — ${art.price}</a>`;
+    actions.innerHTML = `<a class="btn btn-primary" href="mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}">Inquire to purchase — ${art.price}</a>
+      <p class="lb-email" style="width:100%">Or email ${SITE_CONFIG.email} and mention “${art.title}”.</p>`;
   } else if (art.forSale && art.status === "sold") {
     actions.innerHTML = `<span class="btn" style="opacity:.6" aria-disabled="true">Sold</span>`;
   }
@@ -171,7 +176,7 @@ function initGalleryPage() {
   function render(filter) {
     const list = filter && filter !== "All" ? ARTWORKS.filter((a) => a.category === filter) : ARTWORKS;
     grid.innerHTML = list.length
-      ? list.map((a) => cardMarkup(a, false)).join("")
+      ? list.map((a, i) => cardMarkup(a, false, i)).join("")
       : `<div class="empty-state">No pieces in this category yet — check back soon.</div>`;
     initReveal();
   }
@@ -198,7 +203,7 @@ function initShopPage() {
 
   const forSale = ARTWORKS.filter((a) => a.forSale);
   grid.innerHTML = forSale.length
-    ? forSale.map((a) => cardMarkup(a, true)).join("")
+    ? forSale.map((a, i) => cardMarkup(a, true, i)).join("")
     : `<div class="empty-state">Nothing listed for sale right now — check back soon.</div>`;
 
   wireCardClicks(grid, forSale);
@@ -206,14 +211,14 @@ function initShopPage() {
 }
 
 /* ==========================================================================
-   Home page preview grid (first 3 pieces)
+   Home page preview grid (first 4 pieces)
    ========================================================================== */
 function initHomePreview() {
   const grid = document.querySelector("[data-preview-grid]");
   if (!grid) return;
   buildLightbox();
-  const preview = ARTWORKS.slice(0, 3);
-  grid.innerHTML = preview.map((a) => cardMarkup(a, false)).join("");
+  const preview = ARTWORKS.slice(0, 4);
+  grid.innerHTML = preview.map((a, i) => cardMarkup(a, false, i)).join("");
   wireCardClicks(grid, preview);
 }
 
@@ -225,42 +230,72 @@ function initCommissionForm() {
   if (!form) return;
 
   const status = form.querySelector(".form-status");
+  const button = form.querySelector('button[type="submit"]');
+  const copyBox = form.querySelector("[data-copy-box]");
+  const copyText = form.querySelector("[data-copy-text]");
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.className = `form-status show ${kind}`;
+  };
 
-    const data = new FormData(form);
-    const name = (data.get("Name") || "").toString().trim();
-    const email = (data.get("Email") || "").toString().trim();
-    const type = (data.get("Project type") || "").toString();
-    const budget = (data.get("Budget range") || "").toString();
-    const size = (data.get("Preferred size") || "").toString().trim();
-    const deadline = (data.get("Deadline") || "").toString().trim();
-    const details = (data.get("Project details") || "").toString().trim();
-
-    const subject = `Commission request from ${name || "your site"}`;
-    const bodyLines = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Project type: ${type}`,
-      `Budget range: ${budget}`,
-      `Preferred size: ${size || "Not specified"}`,
-      `Deadline: ${deadline || "Flexible"}`,
+  const showCopyFallback = (data) => {
+    const lines = [
+      `Commission request from ${data.get("Name") || ""}`,
       "",
-      "Project details:",
-      details,
-      "",
-      "(Reference photos: please attach them to this email before sending.)"
+      ...[...data.entries()].map(([k, v]) => `${k}: ${v || "Not specified"}`)
     ];
-    const body = bodyLines.join("\n");
+    copyText.value = lines.join("\n");
+    copyBox?.classList.add("show");
+  };
 
-    const mailtoLink = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    status.textContent = "Opening your email app with everything filled in — attach any reference photos there, then hit send.";
-    status.className = "form-status show ok";
-
-    window.location.href = mailtoLink;
+  copyBox?.querySelector("[data-copy-message]")?.addEventListener("click", (e) => {
+    copyToClipboard(copyText.value, e.currentTarget, "Copied!");
   });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+
+    if (!SITE_CONFIG.formspreeId) {
+      say("Thanks! Please copy the message below and email it to me, and I'll reply within 2–3 days.", "ok");
+      showCopyFallback(data);
+      return;
+    }
+
+    button.disabled = true;
+    say("Sending…", "ok");
+    try {
+      const res = await fetch(`https://formspree.io/f/${SITE_CONFIG.formspreeId}`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: data
+      });
+      if (!res.ok) throw new Error(`Formspree responded ${res.status}`);
+      say("Thank you, your request is on its way! I'll reply by email within 2–3 days.", "ok");
+      form.reset();
+      copyBox?.classList.remove("show");
+    } catch (err) {
+      say("Something went wrong sending the form. You can copy the message below and email it to me instead.", "err");
+      showCopyFallback(data);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+/* Copy text and briefly confirm on the button */
+function copyToClipboard(text, button, done) {
+  const original = button.textContent;
+  const finish = (msg) => {
+    button.textContent = msg;
+    setTimeout(() => (button.textContent = original), 1800);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => finish(done), () => finish("Select and copy"));
+  } else {
+    finish("Select and copy");
+  }
 }
 
 /* ==========================================================================
@@ -268,8 +303,14 @@ function initCommissionForm() {
    ========================================================================== */
 function initContactInfo() {
   document.querySelectorAll("[data-email]").forEach((el) => {
-    el.textContent = SITE_CONFIG.email;
     if (el.tagName === "A") el.href = `mailto:${SITE_CONFIG.email}`;
+    else el.textContent = SITE_CONFIG.email;
+  });
+  document.querySelectorAll("[data-email-link]").forEach((el) => {
+    el.href = `mailto:${SITE_CONFIG.email}`;
+  });
+  document.querySelectorAll("[data-copy-email]").forEach((btn) => {
+    btn.addEventListener("click", () => copyToClipboard(SITE_CONFIG.email, btn, "Copied!"));
   });
   document.querySelectorAll("[data-instagram]").forEach((el) => {
     if (el.tagName === "A") el.href = SITE_CONFIG.instagram;
@@ -289,10 +330,164 @@ function initFooterYear() {
 }
 
 /* ==========================================================================
+   Loader — fades out once the page (and its paintings) have loaded,
+   or after 2.5 seconds at most so nobody waits on a slow connection
+   ========================================================================== */
+function initLoader() {
+  const loader = document.querySelector(".loader");
+  if (!loader) return;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    loader.classList.add("done");
+    document.body.classList.remove("is-loading");
+    setTimeout(() => loader.remove(), 900);
+  };
+  if (document.readyState === "complete") setTimeout(finish, 400);
+  else window.addEventListener("load", () => setTimeout(finish, 300));
+  setTimeout(finish, 2500);
+}
+
+/* ==========================================================================
+   Nav turns solid once you scroll
+   ========================================================================== */
+function initScrollEffects() {
+  const nav = document.querySelector(".site-nav");
+  if (!nav) return;
+  const banner = document.querySelector(".hero-reveal");
+  const update = () => {
+    const limit = banner ? banner.offsetHeight - nav.offsetHeight - 10 : 20;
+    nav.classList.toggle("scrolled", window.scrollY > limit);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
+/* ==========================================================================
+   Home banner: a soft window that shows the second painting through the
+   first, following the cursor. Drifts on its own on phones or when idle.
+   ========================================================================== */
+function initRevealBanner() {
+  const stage = document.querySelector("[data-reveal]");
+  if (!stage) return;
+  const top = stage.querySelector(".layer.top");
+  const ring = stage.querySelector(".reveal-ring");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canHover = window.matchMedia("(hover: hover)").matches;
+  const hint = document.querySelector(".reveal-hint");
+  if (hint && !canHover) hint.textContent = "Touch the painting to look through it";
+
+  let w = stage.clientWidth, h = stage.clientHeight;
+  const baseR = () => Math.min(200, Math.max(70, Math.min(w, h) * 0.18));
+  let x = w * 0.5, y = h * 0.5, r = 0;
+  let tx = x, ty = y, tr = baseR() * 0.75;
+  let pointerInside = false;
+  let t0 = performance.now();
+
+  new ResizeObserver(() => { w = stage.clientWidth; h = stage.clientHeight; }).observe(stage);
+
+  const toLocal = (e) => {
+    const b = stage.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  stage.addEventListener("pointermove", (e) => {
+    [tx, ty] = toLocal(e);
+    pointerInside = true;
+    tr = baseR();
+  });
+  stage.addEventListener("pointerdown", (e) => {
+    [tx, ty] = toLocal(e);
+    pointerInside = true;
+    tr = baseR() * 1.08;
+  });
+  // The menu sits on top of the painting, so moving onto it counts as
+  // leaving. Park the blob where it was instead of letting it drift off.
+  let parked = false;
+  stage.addEventListener("pointerleave", (e) => {
+    pointerInside = false;
+    parked = !!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".site-nav"));
+    tr = baseR() * 0.75;
+  });
+  const navEl = document.querySelector(".site-nav");
+  navEl?.addEventListener("pointerleave", (e) => {
+    if (!(e.relatedTarget && stage.contains(e.relatedTarget))) parked = false;
+  });
+  window.addEventListener("scroll", () => { parked = false; }, { passive: true });
+
+  // Wobbly, uneven blob: 9 points whose distance from the centre drifts
+  // independently, stretched in the direction the cursor is moving.
+  const POINTS = 9;
+  const seeds = Array.from({ length: POINTS }, (_, i) => ({
+    speed: 0.6 + ((i * 37) % 10) / 10,
+    phase: i * 1.7,
+    bias: 0.9 + ((i * 53) % 7) / 30
+  }));
+  let vx = 0, vy = 0, lastX = x, lastY = y;
+
+  const blobPath = (cx, cy, radius, time) => {
+    const speed = Math.hypot(vx, vy);
+    const stretch = Math.min(speed / 70, 0.22);
+    const dir = Math.atan2(vy, vx);
+    const pts = seeds.map((sd, i) => {
+      const ang = (i / POINTS) * Math.PI * 2;
+      const wobble = 1 + 0.12 * Math.sin(time * sd.speed + sd.phase) + 0.05 * Math.sin(time * sd.speed * 2.3 + sd.phase * 0.5);
+      const along = Math.cos(ang - dir);
+      const rr = radius * sd.bias * wobble * (1 + stretch * along * Math.abs(along));
+      return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+    });
+    // smooth closed curve through the points (Catmull-Rom -> Bezier)
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < POINTS; i++) {
+      const p0 = pts[(i - 1 + POINTS) % POINTS], p1 = pts[i], p2 = pts[(i + 1) % POINTS], p3 = pts[(i + 2) % POINTS];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d + "Z";
+  };
+
+  const draw = (now = performance.now()) => {
+    vx += ((x - lastX) - vx) * 0.1;
+    vy += ((y - lastY) - vy) * 0.1;
+    lastX = x; lastY = y;
+    top.style.clipPath = r < 1 ? "circle(0px at 50% 50%)" : `path("${blobPath(x, y, r, now / 1000)}")`;
+    ring.style.transform = `translate(${x}px, ${y}px)`;
+    ring.style.opacity = pointerInside && canHover ? 1 : 0;
+  };
+
+  if (still) {
+    x = w * 0.62; y = h * 0.45; r = baseR();
+    draw();
+    stage.addEventListener("pointermove", () => { x = tx; y = ty; r = tr; draw(); });
+    return;
+  }
+
+  const tick = (now) => {
+    if (!pointerInside && !parked) {
+      const t = (now - t0) / 1000;
+      tx = w * (0.5 + 0.28 * Math.sin(t * 0.35));
+      ty = h * (0.5 + 0.22 * Math.sin(t * 0.52 + 1.3));
+    }
+    const k = pointerInside ? 0.18 : 0.05;
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    r += (tr - r) * 0.08;
+    draw(now);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
    Boot
    ========================================================================== */
+initLoader();
+
 document.addEventListener("DOMContentLoaded", () => {
   initNav();
+  initScrollEffects();
+  initRevealBanner();
   initContactInfo();
   initFooterYear();
   initHomePreview();

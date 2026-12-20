@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact — Your Name</title>
+<title>Contact — Meghana Reddy</title>
 <meta name="description" content="Get in touch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
+<body class="is-loading">
+<div class="loader" aria-hidden="true"><div class="loader-drop"></div></div>
 
 <nav class="site-nav">
   <div class="wrap">
@@ -32,7 +33,7 @@
   <div class="wrap">
     <span class="eyebrow">Say Hello</span>
     <h1>Contact</h1>
-    <p>For purchases, use the inquiry button on the piece in the Shop. For commissions, the intake form is the fastest way to reach me. For anything else, reach out directly below.</p>
+    <p>I'm a painter based in San Francisco. For commissions, prints, or merch, the request form is the fastest way to reach me. To buy a piece, use the inquiry button on it in the Shop. For anything else, email me directly.</p>
   </div>
 </header>
 
@@ -41,17 +42,18 @@
     <div>
       <span class="eyebrow">Get in Touch</span>
       <div class="contact-list">
-        <a href="#" data-email>
+        <div>
           <span class="label">Email</span>
-          <span class="value" data-email>you@example.com</span>
-        </a>
+          <a class="value" href="#" data-email-link><span data-email>megha.treddy@gmail.com</span></a>
+          <div class="copy-row"><button type="button" class="copy-btn" data-copy-email>Copy email</button></div>
+        </div>
         <a href="#" data-instagram target="_blank" rel="noopener">
           <span class="label">Instagram</span>
           <span class="value">@thisis_meghanacreates</span>
         </a>
         <div>
           <span class="label">Studio</span>
-          <span class="value">By appointment — Your City, State</span>
+          <span class="value">San Francisco, CA — studio visits by appointment</span>
         </div>
         <div>
           <span class="label">Response time</span>
@@ -71,6 +73,10 @@
           <span class="label">Want something custom?</span>
           <span class="value">Start a Commission →</span>
         </a>
+        <a href="commissions.html#merch">
+          <span class="label">Prints, stickers, or postcards?</span>
+          <span class="value">See Prints &amp; Merch →</span>
+        </a>
         <a href="gallery.html">
           <span class="label">Just want to look?</span>
           <span class="value">View the Gallery →</span>
@@ -82,6 +88,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
+    <a href="index.html" class="footer-name" data-artist-name>Meghana Reddy</a>
     <p>&copy; <span data-year></span> <span data-artist-name>Your Name</span>. All rights reserved.</p>
     <div class="footer-links">
       <a href="gallery.html">Gallery</a>
@@ -92,7 +99,7 @@
   </div>
 </footer>
 
-<script src="js/artworks.js"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/artworks.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>
